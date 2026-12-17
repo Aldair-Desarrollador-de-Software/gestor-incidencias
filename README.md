@@ -32,26 +32,175 @@ Todo el código (clases, métodos, variables, tablas y procedimientos) está nom
 - Bitácora de cambios de estado en SQL Server mediante un disparador.
 - Errores de la API en formato estándar `ProblemDetails` (400, 404, 409).
 
+## Cómo se ve
+
+Sitio web con los datos de demostración (repositorio en memoria):
+
+![Tablero con totales y búsqueda](docs/capturas/tablero.png)
+
+![Lista de incidencias con acciones por estado](docs/capturas/lista-incidencias.png)
+
+![Formulario para registrar una incidencia](docs/capturas/registrar-incidencia.png)
+
 ## Cómo compilarlo y ejecutarlo
 
-Requisito: [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0).
+Requisito en todos los sistemas: el [SDK de .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0)
+(comprueba la instalación con `dotnet --version`). Sin configuración adicional la API usa un
+repositorio **en memoria** con datos de demostración, así que funciona sin instalar SQL Server.
+
+Los comandos son los mismos en todos los sistemas; cambia solo la instalación del SDK y la forma de abrir el navegador.
 
 ```bash
-dotnet build GestorIncidencias.sln --configuration Release
-dotnet test tests/GestorIncidencias.Pruebas
-dotnet run --project src/GestorIncidencias.Api
+dotnet build GestorIncidencias.sln --configuration Release   # compilar (ver nota sobre la app de escritorio)
+dotnet test tests/GestorIncidencias.Pruebas                  # pruebas
+dotnet run --project src/GestorIncidencias.Api --urls http://localhost:5080
 ```
 
-Abra <http://localhost:5080>. Sin configuración adicional la API usa un repositorio **en memoria**
-con datos de demostración, así que funciona sin instalar SQL Server.
+Después abre <http://localhost:5080>.
 
-La aplicación de escritorio solo se ejecuta en Windows (en Linux/macOS se puede compilar, no abrir):
+> La aplicación de escritorio (Windows Forms) solo se abre en Windows. En Linux y macOS la solución
+> completa puede fallar al compilar ese proyecto; en esos sistemas compila solo lo que necesitas:
+> `dotnet build src/GestorIncidencias.Api` y `dotnet build tests/GestorIncidencias.Pruebas`.
 
-```powershell
-dotnet run --project src/GestorIncidencias.Escritorio
-# o apuntando a otra API:
-dotnet run --project src/GestorIncidencias.Escritorio -- http://servidor:5080
-```
+### Linux (Ubuntu / Debian)
+
+1. Instala el SDK:
+
+   ```bash
+   sudo apt update
+   sudo apt install -y dotnet-sdk-8.0
+   ```
+
+   En otras distribuciones usa el script oficial (no requiere permisos de administrador):
+
+   ```bash
+   curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0
+   export PATH="$HOME/.dotnet:$PATH"
+   ```
+
+2. Clona el repositorio y entra a la carpeta:
+
+   ```bash
+   git clone https://github.com/Aldair-Desarrollador-de-Software/gestor-incidencias.git
+   cd gestor-incidencias
+   ```
+
+3. Compila, prueba y ejecuta:
+
+   ```bash
+   dotnet build src/GestorIncidencias.Api --configuration Release
+   dotnet test tests/GestorIncidencias.Pruebas
+   dotnet run --project src/GestorIncidencias.Api --urls http://localhost:5080
+   ```
+
+4. Abre <http://localhost:5080> en el navegador. Para detener la API, pulsa `Ctrl + C`.
+
+### Windows
+
+**Opción A: ejecutar la aplicación ya compilada (sin instalar nada)**
+
+1. En GitHub entra a **Actions**, abre la última ejecución en verde de *Integración continua* y baja a **Artifacts**.
+2. Descarga `api` y `escritorio-windows`; son archivos `.zip`. Descomprime cada uno en su propia carpeta.
+3. Abre una terminal (PowerShell) en la carpeta de `api` y ejecuta:
+
+   ```powershell
+   dotnet GestorIncidencias.Api.dll --urls http://localhost:5080
+   ```
+
+   Este paso necesita el [Runtime de ASP.NET Core 8](https://dotnet.microsoft.com/download/dotnet/8.0).
+4. Con la API en marcha, abre `GestorIncidencias.Escritorio.exe` en la carpeta de `escritorio-windows`.
+   Se conecta por omisión a `http://localhost:5080`.
+
+**Opción B: compilar desde el código**
+
+1. Instala el SDK de .NET 8 (puedes usar `winget`):
+
+   ```powershell
+   winget install Microsoft.DotNet.SDK.8
+   ```
+
+   Cierra y vuelve a abrir la terminal para que reconozca `dotnet`.
+2. Clona el repositorio (o descarga el ZIP desde GitHub y descomprímelo):
+
+   ```powershell
+   git clone https://github.com/Aldair-Desarrollador-de-Software/gestor-incidencias.git
+   cd gestor-incidencias
+   ```
+
+3. Compila la solución completa, incluida la aplicación de escritorio:
+
+   ```powershell
+   dotnet build GestorIncidencias.sln --configuration Release
+   dotnet test tests/GestorIncidencias.Pruebas
+   ```
+
+4. Abre **dos** terminales en la carpeta del proyecto. En la primera inicia la API:
+
+   ```powershell
+   dotnet run --project src/GestorIncidencias.Api --urls http://localhost:5080
+   ```
+
+   En la segunda abre la aplicación de escritorio:
+
+   ```powershell
+   dotnet run --project src/GestorIncidencias.Escritorio
+   # o apuntando a otra API:
+   dotnet run --project src/GestorIncidencias.Escritorio -- http://servidor:5080
+   ```
+
+5. El sitio web está en <http://localhost:5080>.
+
+### macOS
+
+1. Instala el SDK de .NET 8. Con [Homebrew](https://brew.sh):
+
+   ```bash
+   brew install --cask dotnet-sdk
+   ```
+
+   Si prefieres no usar Homebrew, descarga el instalador `.pkg` de
+   <https://dotnet.microsoft.com/download/dotnet/8.0>. Comprueba con `dotnet --version`.
+   Si Homebrew instala una versión más nueva que la 8, instala la 8 desde el instalador oficial,
+   porque el proyecto apunta a `net8.0`.
+
+2. Clona el repositorio y entra a la carpeta:
+
+   ```bash
+   git clone https://github.com/Aldair-Desarrollador-de-Software/gestor-incidencias.git
+   cd gestor-incidencias
+   ```
+
+3. Compila solo la API y las pruebas (la app de escritorio no se abre en macOS):
+
+   ```bash
+   dotnet build src/GestorIncidencias.Api --configuration Release
+   dotnet test tests/GestorIncidencias.Pruebas
+   ```
+
+4. Ejecuta la API y abre el sitio:
+
+   ```bash
+   dotnet run --project src/GestorIncidencias.Api --urls http://localhost:5080
+   open http://localhost:5080
+   ```
+
+5. Para detener la API, pulsa `Control + C` en la terminal.
+
+### En la nube con GitHub Codespaces (sin instalar nada)
+
+1. En el repositorio pulsa **Code → Codespaces → Create codespace on main**.
+2. En la terminal del Codespace instala .NET si hace falta y ejecuta la API:
+
+   ```bash
+   curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0
+   export PATH="$HOME/.dotnet:$PATH"
+   dotnet run --project src/GestorIncidencias.Api --urls http://localhost:5080
+   ```
+
+3. Abre la pestaña **Ports** y haz clic en el globo junto al puerto indicado (5080). Se abre el sitio en una pestaña nueva.
+4. Al terminar, detén el Codespace en <https://github.com/codespaces> (menú **…** → **Stop codespace**) para no gastar horas del plan gratuito.
+
+![Codespace con la API en ejecución](docs/capturas/codespaces.png)
 
 ### Usar SQL Server
 
