@@ -14,8 +14,8 @@ Namespace Repositorios
         Private ReadOnly _candado As New Object()
         Private _siguienteId As Integer = 1
 
-        Public Sub New(Optional cargarDatosDemostracion As Boolean = False)
-            If cargarDatosDemostracion Then
+        Public Sub New(Optional conDatosDemostracion As Boolean = False)
+            If conDatosDemostracion Then
                 CargarDatosDemostracion()
             End If
         End Sub
