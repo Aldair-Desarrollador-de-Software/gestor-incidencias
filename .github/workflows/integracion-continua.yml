@@ -1,0 +1,78 @@
+name: Integración continua
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-y-probar:
+    name: Compilar y probar (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restaurar dependencias
+        run: dotnet restore tests/GestorIncidencias.Pruebas/GestorIncidencias.Pruebas.vbproj
+
+      - name: Compilar (Nucleo, API y pruebas)
+        run: dotnet build tests/GestorIncidencias.Pruebas/GestorIncidencias.Pruebas.vbproj --configuration Release --no-restore
+
+      - name: Ejecutar pruebas
+        run: >
+          dotnet test tests/GestorIncidencias.Pruebas/GestorIncidencias.Pruebas.vbproj
+          --configuration Release --no-build
+          --logger "trx;LogFileName=resultados.trx"
+          --results-directory ./resultados
+
+      - name: Publicar resultados de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-de-pruebas
+          path: resultados/*.trx
+          if-no-files-found: ignore
+
+  empaquetar-windows:
+    name: Solución completa y paquetes (Windows)
+    runs-on: windows-latest
+    needs: compilar-y-probar
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Compilar la solución completa (incluye la aplicación de escritorio)
+        run: dotnet build GestorIncidencias.sln --configuration Release
+
+      - name: Publicar la API
+        run: dotnet publish src/GestorIncidencias.Api/GestorIncidencias.Api.vbproj --configuration Release --output publicar/api
+
+      - name: Publicar la aplicación de escritorio
+        run: dotnet publish src/GestorIncidencias.Escritorio/GestorIncidencias.Escritorio.vbproj --configuration Release --output publicar/escritorio
+
+      - name: Guardar la API
+        uses: actions/upload-artifact@v4
+        with:
+          name: api
+          path: publicar/api
+
+      - name: Guardar la aplicación de escritorio
+        uses: actions/upload-artifact@v4
+        with:
+          name: escritorio-windows
+          path: publicar/escritorio
