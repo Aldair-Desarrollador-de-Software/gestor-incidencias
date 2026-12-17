@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de incidencias</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="encabezado">
+    <h1>Gestor de incidencias</h1>
+    <p>Mesa de ayuda interna: registro, asignación y seguimiento.</p>
+  </header>
+
+  <main class="contenedor">
+    <p id="mensaje" class="mensaje" role="status" hidden></p>
+
+    <section id="resumen" class="tarjetas" aria-label="Resumen"></section>
+
+    <section class="panel" aria-labelledby="titulo-filtros">
+      <h2 id="titulo-filtros">Consulta</h2>
+      <form id="formularioFiltros" class="rejilla">
+        <label>Texto
+          <input type="search" id="filtroTexto" maxlength="120" placeholder="Título o descripción">
+        </label>
+        <label>Estado
+          <select id="filtroEstado">
+            <option value="">Todos</option>
+            <option value="Abierta">Abierta</option>
+            <option value="EnProgreso">En progreso</option>
+            <option value="Resuelta">Resuelta</option>
+            <option value="Cerrada">Cerrada</option>
+          </select>
+        </label>
+        <label>Prioridad
+          <select id="filtroPrioridad">
+            <option value="">Todas</option>
+            <option value="Critica">Crítica</option>
+            <option value="Alta">Alta</option>
+            <option value="Media">Media</option>
+            <option value="Baja">Baja</option>
+          </select>
+        </label>
+        <div class="acciones">
+          <button type="submit">Buscar</button>
+          <button type="button" id="botonLimpiar" class="secundario">Limpiar</button>
+          <a class="boton secundario" href="/api/incidencias/exportar/csv" download>Exportar CSV</a>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">Incidencias</h2>
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Id</th><th>Título</th><th>Prioridad</th><th>Estado</th>
+              <th>Solicitante</th><th>Responsable</th><th>Creada</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+      <p id="sinResultados" class="vacio" hidden>No hay incidencias con esos criterios.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="titulo-nueva">
+      <h2 id="titulo-nueva">Registrar incidencia</h2>
+      <form id="formularioNueva" class="rejilla">
+        <label>Título
+          <input id="nuevaTitulo" required maxlength="120">
+        </label>
+        <label>Solicitante
+          <input id="nuevaSolicitante" required maxlength="80">
+        </label>
+        <label>Prioridad
+          <select id="nuevaPrioridad">
+            <option value="Baja">Baja</option>
+            <option value="Media" selected>Media</option>
+            <option value="Alta">Alta</option>
+            <option value="Critica">Crítica</option>
+          </select>
+        </label>
+        <label class="ancho-completo">Descripción
+          <textarea id="nuevaDescripcion" required maxlength="2000" rows="3"></textarea>
+        </label>
+        <div class="acciones">
+          <button type="submit">Registrar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="dialogoAsignar">
+    <form method="dialog" id="formularioAsignar">
+      <h2>Asignar responsable</h2>
+      <label>Nombre
+        <input id="asignarNombre" required maxlength="80">
+      </label>
+      <div class="acciones">
+        <button type="submit" value="aceptar">Asignar</button>
+        <button type="button" id="botonCancelarAsignar" class="secundario">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="aplicacion.js"></script>
+</body>
+</html>

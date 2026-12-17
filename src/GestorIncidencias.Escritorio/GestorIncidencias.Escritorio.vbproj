@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Permite compilar (no ejecutar) este proyecto también en Linux/macOS. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- La interfaz se construye por código; no se usa el marco de aplicación de VB. -->
+    <MyType>Custom</MyType>
+    <RootNamespace>GestorIncidencias.Escritorio</RootNamespace>
+    <AssemblyName>GestorIncidencias.Escritorio</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GestorIncidencias.Nucleo\GestorIncidencias.Nucleo.vbproj" />
+  </ItemGroup>
+
+</Project>

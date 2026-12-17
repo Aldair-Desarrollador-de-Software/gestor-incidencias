@@ -1,0 +1,14 @@
+<Project>
+
+  <!-- Configuración común a todos los proyectos de la solución. -->
+  <PropertyGroup>
+    <OptionExplicit>On</OptionExplicit>
+    <OptionStrict>On</OptionStrict>
+    <OptionInfer>On</OptionInfer>
+    <OptionCompare>Binary</OptionCompare>
+    <Version>1.0.0</Version>
+    <Company>Gestor de Incidencias</Company>
+    <Product>Gestor de Incidencias</Product>
+  </PropertyGroup>
+
+</Project>

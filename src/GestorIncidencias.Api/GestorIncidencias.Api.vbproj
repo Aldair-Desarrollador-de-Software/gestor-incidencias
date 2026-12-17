@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>GestorIncidencias.Api</RootNamespace>
+    <AssemblyName>GestorIncidencias.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GestorIncidencias.Nucleo\GestorIncidencias.Nucleo.vbproj" />
+  </ItemGroup>
+
+</Project>
